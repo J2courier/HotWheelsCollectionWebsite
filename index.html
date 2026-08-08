@@ -270,7 +270,7 @@
     border:1px solid var(--line);
     border-radius:var(--radius);
     display:block;
-    opacity:0;
+
   }
   @media (max-width:760px){
     .shelf-body{ grid-template-columns:1fr; }
@@ -422,8 +422,43 @@
           <span class="mono" style="font-size:12px; color:rgba(242,240,234,0.55);">Hot wheels 2025 Collection</span>
         </div>
         <div class="shelf-body">
-          <div class="shelf" id="shelf"></div>
-          <div class="shelf-images" id="shelfImages"></div>
+          <!-- <div class="shelf" id="shelf"></div> -->
+          <div class="shelf-images" id="shelfImages">
+            <img src="assets/20260807_065214.jpg" alt="Hot Wheels #001" loading="lazy" />
+            <img src="assets/20260807_065222.jpg" alt="Hot Wheels #002" loading="lazy" />
+            <img src="assets/20260807_065244.jpg" alt="Hot Wheels #003" loading="lazy" />
+            <img src="assets/20260807_065302.jpg" alt="Hot Wheels #004" loading="lazy" />
+            <img src="assets/20260807_065310.jpg" alt="Hot Wheels #005" loading="lazy" />
+            <img src="assets/20260807_065327.jpg" alt="Hot Wheels #006" loading="lazy" />
+            <img src="assets/20260807_065334.jpg" alt="Hot Wheels #007" loading="lazy" />
+            <img src="assets/20260807_065342.jpg" alt="Hot Wheels #008" loading="lazy" />
+            <img src="assets/20260807_065408.jpg" alt="Hot Wheels #009" loading="lazy" />
+            <img src="assets/20260807_065424.jpg" alt="Hot Wheels #010" loading="lazy" />
+            <img src="assets/20260807_065458.jpg" alt="Hot Wheels #011" loading="lazy" />
+            <img src="assets/20260807_065507.jpg" alt="Hot Wheels #012" loading="lazy" />
+            <img src="assets/20260807_065516.jpg" alt="Hot Wheels #013" loading="lazy" />
+            <img src="assets/20260807_065536.jpg" alt="Hot Wheels #014" loading="lazy" />
+            <img src="assets/20260807_065543.jpg" alt="Hot Wheels #015" loading="lazy" />
+            <img src="assets/20260807_065549.jpg" alt="Hot Wheels #016" loading="lazy" />
+            <img src="assets/20260807_065606.jpg" alt="Hot Wheels #017" loading="lazy" />
+            <img src="assets/20260807_065623.jpg" alt="Hot Wheels #018" loading="lazy" />
+            <img src="assets/20260807_065629.jpg" alt="Hot Wheels #019" loading="lazy" />
+            <img src="assets/20260807_065644.jpg" alt="Hot Wheels #020" loading="lazy" />
+            <img src="assets/20260807_065655.jpg" alt="Hot Wheels #021" loading="lazy" />
+            <img src="assets/20260807_065703.jpg" alt="Hot Wheels #022" loading="lazy" />
+            <img src="assets/20260807_065720.jpg" alt="Hot Wheels #023" loading="lazy" />
+            <img src="assets/20260807_065728.jpg" alt="Hot Wheels #024" loading="lazy" />
+            <img src="assets/20260807_065743.jpg" alt="Hot Wheels #025" loading="lazy" />
+            <img src="assets/20260807_065810.jpg" alt="Hot Wheels #026" loading="lazy" />
+            <img src="assets/20260807_065824.jpg" alt="Hot Wheels #027" loading="lazy" />
+            <img src="assets/20260807_065856.jpg" alt="Hot Wheels #028" loading="lazy" />
+            <img src="assets/20260807_065904.jpg" alt="Hot Wheels #029" loading="lazy" />
+            <img src="assets/20260807_065912.jpg" alt="Hot Wheels #030" loading="lazy" />
+            <img src="assets/20260807_065947.jpg" alt="Hot Wheels #031" loading="lazy" />
+            <img src="assets/20260807_065956.jpg" alt="Hot Wheels #032" loading="lazy" />
+            <img src="assets/20260807_070004.jpg" alt="Hot Wheels #033" loading="lazy" />
+            <img src="assets/20260807_070018.jpg" alt="Hot Wheels #034" loading="lazy" />
+          </div>
         </div>
       </div>
     </div>
@@ -498,22 +533,6 @@ SHELF_COLORS.forEach((col, i) => {
   `);
 });
 
-/* populate the assets image column */
-const imgEl = document.getElementById("shelfImages");
-const ASSET_IMAGES = [
-  "20260807_065214.jpg","20260807_065222.jpg","20260807_065244.jpg","20260807_065302.jpg","20260807_065310.jpg",
-  "20260807_065327.jpg","20260807_065334.jpg","20260807_065342.jpg","20260807_065408.jpg","20260807_065424.jpg",
-  "20260807_065458.jpg","20260807_065507.jpg","20260807_065516.jpg","20260807_065536.jpg","20260807_065543.jpg",
-  "20260807_065549.jpg","20260807_065606.jpg","20260807_065623.jpg","20260807_065629.jpg","20260807_065644.jpg",
-  "20260807_065655.jpg","20260807_065703.jpg","20260807_065720.jpg","20260807_065728.jpg","20260807_065743.jpg",
-  "20260807_065810.jpg","20260807_065824.jpg","20260807_065856.jpg","20260807_065904.jpg","20260807_065912.jpg",
-  "20260807_065947.jpg","20260807_065956.jpg","20260807_070004.jpg","20260807_070018.jpg",
-];
-ASSET_IMAGES.forEach((src, i) => {
-  imgEl.insertAdjacentHTML("beforeend", `
-    <img src="assets/${src}" alt="Hot Wheels #${String(i+1).padStart(3,"0")}" loading="lazy" />
-  `);
-});
 
 /* ---------------------------------------------------
    1. SCROLL SMOOTHER
@@ -690,13 +709,7 @@ ScrollTrigger.batch(".car-card", {
 });
 gsap.set(".car-card", { opacity: 0, y: 50, scale: 0.96 });
 
-gsap.set(".shelf-images img", { opacity: 0, y: 20, scale: 0.96 });
-ScrollTrigger.batch(".shelf-images img", {
-  start: "top 88%",
-  onEnter: batch => gsap.to(batch, {
-    opacity: 1, y: 0, scale: 1, stagger: 0.06, duration: 0.6, ease: "power3.out", overwrite: true
-  })
-});
+
 
 gsap.from("#collection .section-head > *", {
   scrollTrigger: { trigger: "#collection", start: "top 80%" },
