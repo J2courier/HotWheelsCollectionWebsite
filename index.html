@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hot Wheels Collection — The Garage</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --asphalt: #0e0f13;
+    --asphalt-2: #17181f;
+    --flame: #ff4213;
+    --flame-2: #ff8a3d;
+    --track-blue: #1f8bff;
+    --caution: #ffd400;
+    --chrome: #cbd1d8;
+    --paper: #f2f0ea;
+    --line: rgba(203,209,216,0.14);
+    --radius: 14px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html{ background:var(--asphalt); }
+
+  body{
+    background:var(--asphalt);
+    color:var(--paper);
+    font-family:'Archivo', sans-serif;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background:var(--flame); color:var(--asphalt); }
+
+  h1,h2,h3, .display{
+    font-family:'Anton', sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    line-height:0.92;
+  }
+
+  .mono{ font-family:'Space Mono', monospace; }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{ max-width:1240px; margin:0 auto; padding:0 32px; }
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:22px 32px;
+    mix-blend-mode: difference;
+  }
+  .nav-logo{ display:flex; flex-direction:column; gap:2px; }
+  .nav-logo .k1{ font-family:'Anton'; font-size:16px; letter-spacing:0.06em; }
+  .nav-logo .k2{ font-family:'Space Mono'; font-size:9px; letter-spacing:0.28em; color:var(--flame-2); }
+  .nav-links{ display:flex; gap:34px; font-size:13px; letter-spacing:0.08em; text-transform:uppercase; font-weight:600; }
+  .nav-links a{ position:relative; padding-bottom:4px; }
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:0; height:1px; width:0%;
+    background:var(--flame-2); transition:width .35s ease;
+  }
+  .nav-links a:hover::after{ width:100%; }
+  @media (max-width: 720px){ .nav-links{ display:none; } }
+
+  /* ---------- SMOOTH SCROLL WRAPPER ---------- */
+  #smooth-wrapper{ overflow:hidden; position:relative; }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex; flex-direction:column; justify-content:center;
+    padding:140px 32px 80px;
+    background:
+      radial-gradient(1100px 520px at 78% -10%, rgba(255,66,19,0.20), transparent 60%),
+      radial-gradient(900px 500px at 6% 110%, rgba(31,139,255,0.16), transparent 60%),
+      var(--asphalt);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+    pointer-events:none;
+  }
+  .skid-svg{
+    position:absolute; inset:0; width:100%; height:100%;
+    opacity:0.9; pointer-events:none;
+  }
+  .hero-inner{ position:relative; z-index:2; max-width:1240px; margin:0 auto; width:100%; }
+
+  .hero-blob{
+    position:absolute; border-radius:50%; filter:blur(70px);
+    pointer-events:none; z-index:0; opacity:0.5; will-change:transform;
+  }
+  .hero-blob.b1{ width:440px; height:440px; top:-140px; right:-100px; background:radial-gradient(circle, var(--flame) 0%, transparent 70%); }
+  .hero-blob.b2{ width:400px; height:400px; bottom:-160px; left:-120px; background:radial-gradient(circle, var(--track-blue) 0%, transparent 70%); }
+  .hero-blob.b3{ width:260px; height:260px; top:36%; left:52%; background:radial-gradient(circle, var(--caution) 0%, transparent 70%); opacity:0.28; }
+
+  .cursor-glow{
+    position:absolute; top:0; left:0; width:460px; height:460px; border-radius:50%;
+    pointer-events:none; z-index:1; transform:translate(-50%,-50%);
+    background:radial-gradient(circle, rgba(255,66,19,0.24), transparent 72%);
+    opacity:0; transition:opacity .5s ease;
+  }
+  .hero:hover .cursor-glow{ opacity:1; }
+
+  .hero-title .line{ will-change:transform; }
+  .hero-title .line .char{ display:inline-block; will-change:transform; }
+
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family:'Space Mono'; font-size:11px; letter-spacing:0.32em;
+    text-transform:uppercase; color:var(--caution);
+    padding:7px 14px; border:1px solid var(--line); border-radius:999px;
+    margin-bottom:26px;
+  }
+  .eyebrow::before{ content:''; width:6px; height:6px; border-radius:50%; background:var(--flame); box-shadow:0 0 12px var(--flame); }
+
+  .hero-title{ overflow:hidden; }
+  .hero-title .line{
+    display:block;
+    font-size:clamp(48px, 10vw, 128px);
+    color:var(--paper);
+  }
+  .hero-title .line.accent{ color:var(--flame); -webkit-text-stroke:2px var(--flame); }
+  .hero-title .line span{ display:block; }
+
+  .hero-sub{
+    max-width:520px; margin-top:26px;
+    font-size:16px; line-height:1.7; color:rgba(242,240,234,0.68);
+  }
+
+  .hero-cta{ display:flex; gap:16px; margin-top:40px; flex-wrap:wrap; }
+  .btn{
+    font-family:'Space Mono'; font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+    font-weight:700; padding:16px 26px; border-radius:999px; border:1px solid transparent;
+    cursor:pointer; transition: transform .25s ease, background .25s ease, border-color .25s ease;
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .btn-solid{ background:var(--flame); color:#0e0f13; }
+  .btn-solid:hover{ transform:translateY(-2px); background:var(--flame-2); }
+  .btn-ghost{ border-color:var(--line); color:var(--paper); background:transparent; }
+  .btn-ghost:hover{ transform:translateY(-2px); border-color:var(--flame-2); color:var(--flame-2); }
+
+  .plate-row{ display:flex; gap:12px; margin-top:56px; flex-wrap:wrap; }
+  .plate-badge{
+    font-family:'Space Mono'; font-size:11px; letter-spacing:0.06em;
+    border:1px solid var(--line); border-radius:8px; padding:8px 12px;
+    color:rgba(242,240,234,0.72); background:rgba(255,255,255,0.02);
+  }
+  .plate-badge b{ color:var(--paper); }
+
+  .scroll-cue{
+    position:absolute; bottom:34px; left:50%; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-family:'Space Mono'; font-size:10px; letter-spacing:0.3em; color:rgba(242,240,234,0.5);
+  }
+  .scroll-cue svg{ width:14px; height:20px; }
+
+  /* ---------- SECTION HEADS ---------- */
+  .section{ padding:120px 0; position:relative; }
+  .section-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:56px; flex-wrap:wrap; }
+  .section-tag{ font-family:'Space Mono'; font-size:11px; letter-spacing:0.32em; text-transform:uppercase; color:var(--flame-2); margin-bottom:14px; display:block; }
+  .section-title{ font-size:clamp(32px, 5vw, 58px); }
+  .section-note{ max-width:340px; font-size:14px; line-height:1.7; color:rgba(242,240,234,0.6); }
+
+  /* ---------- STATS ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .stat{ padding:34px 24px; border-right:1px solid var(--line); }
+  .stat:last-child{ border-right:none; }
+  .stat .num{ font-family:'Anton'; font-size:clamp(34px,5vw,56px); color:var(--paper); }
+  .stat .num em{ color:var(--flame-2); font-style:normal; }
+  .stat .lbl{ margin-top:8px; font-family:'Space Mono'; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:rgba(242,240,234,0.55); }
+  @media (max-width:760px){ .stats{ grid-template-columns:repeat(2,1fr);} .stat:nth-child(2){border-right:none;} }
+
+  /* ---------- DIVIDER TRACK ---------- */
+  .divider{ position:relative; height:120px; }
+  .divider svg{ width:100%; height:100%; }
+
+  /* ---------- COLLECTION GRID ---------- */
+  .grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:20px; perspective:1200px; }
+  @media (max-width:1000px){ .grid{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .grid{ grid-template-columns:1fr;} }
+
+  .car-card{
+    background:linear-gradient(180deg, var(--asphalt-2), rgba(23,24,31,0.4));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; position:relative; overflow:hidden;
+    transform-style:preserve-3d; will-change:transform;
+  }
+  .card-icon svg{ transition:none; }
+  .car-card::before{
+    content:''; position:absolute; top:-40%; right:-30%; width:70%; height:70%;
+    background:radial-gradient(circle, var(--card-glow, var(--flame)) 0%, transparent 70%);
+    opacity:0.22; pointer-events:none;
+  }
+  .card-plate{
+    font-family:'Space Mono'; font-size:10px; letter-spacing:0.1em;
+    color:rgba(242,240,234,0.5); display:flex; justify-content:space-between; margin-bottom:18px;
+  }
+  .card-icon{ width:100%; height:74px; display:flex; align-items:center; justify-content:center; margin-bottom:18px; }
+  .card-icon svg{ width:118px; height:auto; color:var(--card-glow, var(--flame)); }
+  .card-name{ font-family:'Anton'; font-size:20px; letter-spacing:0.01em; }
+  .card-series{ margin-top:6px; font-size:12px; color:rgba(242,240,234,0.55); }
+  .card-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:18px; padding-top:14px; border-top:1px dashed var(--line); }
+  .swatch{ width:16px; height:16px; border-radius:50%; background:var(--card-glow, var(--flame)); box-shadow:0 0 10px var(--card-glow, var(--flame)); }
+  .card-year{ font-family:'Space Mono'; font-size:11px; color:rgba(242,240,234,0.55); }
+
+  /* ---------- FEATURED / MORPH ---------- */
+  .featured{ min-height:100vh; display:flex; align-items:center; position:relative; }
+  .featured-grid{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; width:100%; }
+  @media (max-width:900px){ .featured-grid{ grid-template-columns:1fr; text-align:center; } }
+  .morph-stage{ display:flex; align-items:center; justify-content:center; position:relative; }
+  .morph-stage svg{ width:min(360px, 70vw); height:auto; }
+  #morph-shape{ fill:url(#flameGrad); }
+  .feature-copy .stage-label{
+    font-family:'Space Mono'; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; color:var(--caution);
+    margin-bottom:16px; display:block;
+  }
+  .feature-copy h2{ font-size:clamp(30px,4.4vw,50px); margin-bottom:18px; }
+  .feature-copy p{ max-width:440px; color:rgba(242,240,234,0.62); line-height:1.75; font-size:15px; }
+  @media (max-width:900px){ .feature-copy p{ margin-inline:auto; } }
+
+  /* ---------- PHYSICS SHELF ---------- */
+  .physics-section{ position:relative; }
+  .shelf-wrap{
+    border:1px solid var(--line); border-radius:20px; padding:40px 32px 0;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    position:relative; overflow:hidden;
+  }
+  .shelf-head{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px; margin-bottom:40px; }
+  .shelf{
+    position:relative; height:220px;
+    border-top:3px solid var(--chrome);
+  }
+  .shelf::after{
+    content:''; position:absolute; left:0; right:0; top:3px; height:14px;
+    background:linear-gradient(180deg, rgba(203,209,216,0.25), transparent);
+  }
+  .shelf-car{
+    position:absolute; bottom:0; width:64px; height:34px;
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  .shelf-car svg{ width:100%; height:100%; }
+
+  .shelf-body{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:34px;
+    align-items:start;
+  }
+  .shelf-images{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:16px;
+  }
+  .shelf-images img{
+    width:100%;
+    height:100px;
+    object-fit:cover;
+    object-position:center;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    display:block;
+    opacity:0;
+  }
+  @media (max-width:760px){
+    .shelf-body{ grid-template-columns:1fr; }
+    .shelf-images{ grid-template-columns:repeat(2,1fr); }
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{ border-top:1px solid var(--line); padding:60px 0 40px; }
+  .foot-grid{ display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px; }
+  .foot-logo{ font-family:'Anton'; font-size:26px; }
+  .foot-note{ font-family:'Space Mono'; font-size:11px; color:rgba(242,240,234,0.45); letter-spacing:0.05em; }
+
+  .reveal{ will-change:transform, opacity; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">
+    <span class="k1">HOT WHEELS</span>
+    <span class="k2">COLLECTION</span>
+  </div>
+  <div class="nav-links">
+    <a href="#collection">Garage</a>
+    <a href="#featured">Featured</a>
+    <a href="#physics-section">Shelf</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<div id="smooth-wrapper">
+<div id="smooth-content">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="hero">
+    <div class="hero-blob b1" data-speed="0.6"></div>
+    <div class="hero-blob b2" data-speed="-0.4"></div>
+    <div class="hero-blob b3" data-speed="0.3"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <svg class="skid-svg" viewBox="0 0 1440 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" data-speed="0.25">
+      <path id="skid-path-1" d="M -50 620 C 220 520, 380 760, 640 610 S 1040 380, 1250 520 S 1500 700, 1560 560"
+        fill="none" stroke="#cbd1d8" stroke-width="10" stroke-linecap="round" opacity="0.16"/>
+      <path id="skid-path-2" d="M -50 660 C 240 560, 400 800, 660 650 S 1060 420, 1270 560 S 1520 740, 1580 600"
+        fill="none" stroke="#ff4213" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 14" opacity="0.55"/>
+    </svg>
+
+    <div class="hero-inner">
+      <span class="eyebrow">Est. Garage No. 07 — Cebu Collector</span>
+      <h1 class="hero-title">
+        <span class="line"><span>HOT WHEELS</span></span>
+        <span class="line accent"><span>COLLECTION</span></span>
+      </h1>
+      <p class="hero-sub">One hundred and twenty eight die-cast cars, sorted by series, colour, and the year they rolled off the blister card. Scroll down — the shelf is louder than it looks.</p>
+
+      <div class="hero-cta">
+        <a href="#collection" class="btn btn-solid">View The Garage →</a>
+        <a href="#physics-section" class="btn btn-ghost">Go to shelf</a>
+      </div>
+
+      <div class="plate-row">
+        <span class="plate-badge"><b>128</b> cars</span>
+        <span class="plate-badge"><b>34</b> series</span>
+        <span class="plate-badge"><b>12</b> years running</span>
+        <span class="plate-badge"><b>9</b> mainline treasure hunts</span>
+      </div>
+    </div>
+
+    <div class="scroll-cue">
+      SCROLL
+      <svg viewBox="0 0 14 20" fill="none"><path d="M7 1v16M2 12l5 5 5-5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </header>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats wrap" style="padding-left:0; padding-right:0; max-width:1240px; margin:0 auto;">
+    <div class="stat"><div class="num"><em data-count="128">0</em></div><div class="lbl">Cars catalogued</div></div>
+    <div class="stat"><div class="num"><em data-count="34">0</em></div><div class="lbl">Series tracked</div></div>
+    <div class="stat"><div class="num"><em data-count="9">0</em></div><div class="lbl">Treasure hunts</div></div>
+    <div class="stat"><div class="num"><em data-count="12">0</em></div><div class="lbl">Years collecting</div></div>
+  </section>
+
+  <!-- ============ COLLECTION ============ -->
+  <section class="section" id="collection">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-tag" data-speed="0.15">The Garage / 01</span>
+          <h2 class="section-title">Recent pulls</h2>
+        </div>
+        <p class="section-note" data-speed="-0.1">A rotating shelf of the newest arrivals — mainline castings, redlines, and a couple of lucky treasure hunts.</p>
+      </div>
+
+      <div class="grid" id="carGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ DIVIDER (drawSVG scrub) ============ -->
+  <div class="divider wrap">
+    <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+      <path id="divider-path" d="M 0 60 C 150 10, 300 110, 450 60 S 750 10, 900 60 S 1150 110, 1200 60"
+        fill="none" stroke="#ff4213" stroke-width="2" stroke-dasharray="10 10" opacity="0.6"/>
+    </svg>
+  </div>
+
+  <!-- ============ FEATURED / MORPH ============ -->
+  <section class="section featured" id="featured">
+    <div class="wrap featured-grid">
+      <div class="morph-stage">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="flameGrad" cx="35%" cy="30%" r="80%">
+              <stop offset="0%" stop-color="#ff8a3d"/>
+              <stop offset="55%" stop-color="#ff4213"/>
+              <stop offset="100%" stop-color="#c22600"/>
+            </radialGradient>
+          </defs>
+          <path id="morph-shape" d="M100,20 A80,80 0 1,1 99.9,20 Z"/>
+        </svg>
+        <!-- morph targets, hidden -->
+        <svg width="0" height="0" style="position:absolute">
+          <path id="shape-wheel" d="M100,20 A80,80 0 1,1 99.9,20 Z"/>
+          <path id="shape-flame" d="M100,10 C60,60 40,100 60,140 C75,168 130,170 140,135 C150,100 120,110 115,80 C130,95 150,120 145,150 C170,120 175,70 140,35 C145,60 130,55 125,40 C120,55 100,45 100,10 Z"/>
+          <path id="shape-bolt" d="M115,10 L45,115 L92,115 L80,190 L165,75 L112,75 Z"/>
+        </svg>
+      </div>
+
+      <div class="feature-copy">
+        <span class="stage-label" id="stageLabel">Stage 01 — The Wheel</span>
+        <h2>Engineered in three shapes</h2>
+        <p>Every casting starts as a wheel, earns its flame on the track, and finishes as the bolt that gets it there first. Keep scrolling — the shape keeps its promise.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PHYSICS SHELF ============ -->
+  <section class="section physics-section" id="physics-section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="section-tag" data-speed="0.15">The Garage / 02</span>
+          <h2 class="section-title">Explore the collection</h2>
+        </div>
+        <p class="section-note" data-speed="-0.1">Physics-based mayhem. Hit the button and let gravity sort the shelf out.</p>
+      </div>
+
+      <div class="shelf-wrap">
+        <div class="shelf-head">
+          <span class="mono" style="font-size:12px; color:rgba(242,240,234,0.55);">Hot wheels 2025 Collection</span>
+        </div>
+        <div class="shelf-body">
+          <div class="shelf" id="shelf"></div>
+          <div class="shelf-images" id="shelfImages"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer id="contact">
+    <div class="wrap foot-grid">
+      <div>
+        <div class="foot-logo" data-speed="0.2">GARAGE 07</div>
+        <div class="foot-note">Cebu City · Personal collection, not affiliated with Mattel.</div>
+      </div>
+      <div class="foot-note">Built with GSAP — ScrollTrigger · ScrollSmoother · DrawSVG · MorphSVG</div>
+    </div>
+  </footer>
+
+</div>
+</div>
+
+<!-- GSAP core + plugins -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollSmoother.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/DrawSVGPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/MorphSVGPlugin.min.js"></script>
+
+<script>
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother, DrawSVGPlugin, MorphSVGPlugin);
+
+/* ---------------------------------------------------
+   0. GENERATE COLLECTION CARDS + SHELF CARS
+--------------------------------------------------- */
+const CAR_SVG = `<svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <path d="M8 40 C8 30 16 30 24 26 L40 14 C46 10 54 8 62 8 L86 8 C94 8 100 14 104 22 L112 26 C116 27 116 34 116 38 L116 42 C116 45 113 46 110 46 L100 46 C100 38 93 32 85 32 C77 32 70 38 70 46 L46 46 C46 38 39 32 31 32 C23 32 16 38 16 46 L12 46 C9 46 8 44 8 42 Z" fill="currentColor"/>
+  <circle cx="31" cy="46" r="10" fill="#14141a" stroke="currentColor" stroke-width="3"/>
+  <circle cx="85" cy="46" r="10" fill="#14141a" stroke="currentColor" stroke-width="3"/>
+</svg>`;
+
+const COLLECTION = [
+  {name:"Nightshade GT", series:"Speed Circuit", color:"#ff4213", year:"2024"},
+  {name:"Volt Runner", series:"Electro Line", color:"#1f8bff", year:"2023"},
+  {name:"Canyon Comet", series:"Dune Series", color:"#ffd400", year:"2022"},
+  {name:"Iron Coyote", series:"Redline Redux", color:"#ff8a3d", year:"2021"},
+  {name:"Static Fox", series:"HW Garage", color:"#9b6bff", year:"2024"},
+  {name:"Ridgeback 340", series:"Off-Track", color:"#1fd0a1", year:"2020"},
+  {name:"Ember Wedge", series:"Flame Division", color:"#ff4213", year:"2023"},
+  {name:"Quartz Drifter", series:"Track Stars", color:"#1f8bff", year:"2022"},
+  {name:"Talon SR", series:"Speed Circuit", color:"#ffd400", year:"2024"},
+  {name:"Basalt Prowler", series:"Dune Series", color:"#ff8a3d", year:"2021"},
+  {name:"Circuit Wraith", series:"Electro Line", color:"#9b6bff", year:"2023"},
+  {name:"Rustbelt Mule", series:"HW Garage", color:"#1fd0a1", year:"2020"},
+];
+
+const gridEl = document.getElementById("carGrid");
+COLLECTION.forEach((c, i) => {
+  gridEl.insertAdjacentHTML("beforeend", `
+    <div class="car-card reveal" style="--card-glow:${c.color}">
+      <div class="card-plate"><span>NO. ${String(i+1).padStart(3,"0")}</span><span>${c.series}</span></div>
+      <div class="card-icon" data-speed="${(0.06 + (i % 3) * 0.05).toFixed(2)}">${CAR_SVG}</div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-series">${c.series}</div>
+      <div class="card-foot"><span class="swatch"></span><span class="card-year mono">${c.year}</span></div>
+    </div>
+  `);
+});
+
+const shelfEl = document.getElementById("shelf");
+const SHELF_COLORS = ["#ff4213","#1f8bff","#ffd400","#ff8a3d","#9b6bff","#1fd0a1","#ff4213","#1f8bff","#ffd400","#ff8a3d"];
+SHELF_COLORS.forEach((col, i) => {
+  shelfEl.insertAdjacentHTML("beforeend", `
+    <div class="shelf-car" style="left:${6 + i * 9.4}%; color:${col};">${CAR_SVG}</div>
+  `);
+});
+
+/* populate the assets image column */
+const imgEl = document.getElementById("shelfImages");
+const ASSET_IMAGES = [
+  "20260807_065214.jpg","20260807_065222.jpg","20260807_065244.jpg","20260807_065302.jpg","20260807_065310.jpg",
+  "20260807_065327.jpg","20260807_065334.jpg","20260807_065342.jpg","20260807_065408.jpg","20260807_065424.jpg",
+  "20260807_065458.jpg","20260807_065507.jpg","20260807_065516.jpg","20260807_065536.jpg","20260807_065543.jpg",
+  "20260807_065549.jpg","20260807_065606.jpg","20260807_065623.jpg","20260807_065629.jpg","20260807_065644.jpg",
+  "20260807_065655.jpg","20260807_065703.jpg","20260807_065720.jpg","20260807_065728.jpg","20260807_065743.jpg",
+  "20260807_065810.jpg","20260807_065824.jpg","20260807_065856.jpg","20260807_065904.jpg","20260807_065912.jpg",
+  "20260807_065947.jpg","20260807_065956.jpg","20260807_070004.jpg","20260807_070018.jpg",
+];
+ASSET_IMAGES.forEach((src, i) => {
+  imgEl.insertAdjacentHTML("beforeend", `
+    <img src="assets/${src}" alt="Hot Wheels #${String(i+1).padStart(3,"0")}" loading="lazy" />
+  `);
+});
+
+/* ---------------------------------------------------
+   1. SCROLL SMOOTHER
+--------------------------------------------------- */
+let smoother = ScrollSmoother.create({
+  wrapper: "#smooth-wrapper",
+  content: "#smooth-content",
+  smooth: 1.2,
+  effects: true,
+  smoothTouch: 0.1
+});
+
+/* smooth in-page nav links */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener("click", e => {
+    e.preventDefault();
+    smoother.scrollTo(a.getAttribute("href"), true, "top top");
+  });
+});
+
+/* ---------------------------------------------------
+   2. HERO LOAD SEQUENCE — DrawSVG + character reveals
+--------------------------------------------------- */
+
+/* split each hero-title line into individual character spans */
+function splitChars(lineEl) {
+  const inner = lineEl.querySelector("span");
+  const text = inner.textContent;
+  inner.remove();
+  const chars = [];
+  [...text].forEach(ch => {
+    const span = document.createElement("span");
+    span.className = "char";
+    span.textContent = ch === " " ? "\u00A0" : ch;
+    lineEl.appendChild(span);
+    chars.push(span);
+  });
+  return chars;
+}
+const heroChars = gsap.utils.toArray(".hero-title .line").map(splitChars).flat();
+
+gsap.set(["#skid-path-1", "#skid-path-2"], { drawSVG: "0%" });
+
+const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+heroTl
+  .to("#skid-path-1", { drawSVG: "100%", duration: 1.6, ease: "power2.inOut" })
+  .to("#skid-path-2", { drawSVG: "100%", duration: 1.4, ease: "power2.inOut" }, "-=1.3")
+  .from(".eyebrow", { opacity: 0, y: 10, duration: 0.5 }, "-=1.2")
+  .from(heroChars, { yPercent: 130, opacity: 0, rotation: 6, duration: 0.8, stagger: 0.025 }, "-=1")
+  .from(".hero-sub", { opacity: 0, y: 16, duration: 0.6 }, "-=0.5")
+  .from(".hero-cta .btn", { opacity: 0, y: 14, stagger: 0.1, duration: 0.5 }, "-=0.4")
+  .from(".plate-badge", { opacity: 0, scale: 0.85, stagger: 0.07, duration: 0.4 }, "-=0.3")
+  .from(".scroll-cue", { opacity: 0, duration: 0.6 }, "-=0.3")
+  .from([".hero-blob"], { opacity: 0, scale: 0.7, duration: 1.2, stagger: 0.1 }, "-=1.4")
+  .add(startAmbientMotion, "-=0.3");
+
+gsap.to(".scroll-cue svg", { y: 5, repeat: -1, yoyo: true, duration: 0.9, ease: "sine.inOut" });
+
+/* ---------------------------------------------------
+   2b. AMBIENT / RANDOM LOOPING MOTION — makes text feel alive
+--------------------------------------------------- */
+function wobble(el, { x = 8, y = 8, rot = 3, min = 1.6, max = 3.4 } = {}) {
+  gsap.to(el, {
+    x: () => gsap.utils.random(-x, x),
+    y: () => gsap.utils.random(-y, y),
+    rotation: () => gsap.utils.random(-rot, rot),
+    duration: () => gsap.utils.random(min, max),
+    ease: "sine.inOut",
+    repeat: -1,
+    yoyo: true,
+    delay: () => gsap.utils.random(0, 1.2)
+  });
+}
+
+function startAmbientMotion() {
+  /* hero title letters drift independently, forever */
+  heroChars.forEach(ch => wobble(ch, { x: 4, y: 7, rot: 4, min: 1.8, max: 3.2 }));
+
+  /* small ui furniture gets a subtle life-like float */
+  gsap.utils.toArray(".plate-badge").forEach(el => wobble(el, { x: 5, y: 6, rot: 1.5, min: 2.2, max: 3.6 }));
+  wobble(".eyebrow", { x: 4, y: 5, rot: 0.6, min: 2.6, max: 3.8 });
+  gsap.utils.toArray(".section-tag").forEach(el => wobble(el, { x: 3, y: 5, rot: 1, min: 2.4, max: 3.6 }));
+  gsap.utils.toArray(".nav-logo").forEach(el => wobble(el, { x: 2, y: 3, rot: 0.4, min: 3, max: 4.5 }));
+
+  /* ambient blobs breathe + drift */
+  gsap.utils.toArray(".hero-blob").forEach((el, i) => {
+    gsap.to(el, {
+      x: () => gsap.utils.random(-40, 40),
+      y: () => gsap.utils.random(-30, 30),
+      scale: () => gsap.utils.random(0.9, 1.15),
+      duration: () => gsap.utils.random(6, 10),
+      repeat: -1,
+      yoyo: true,
+      ease: "sine.inOut",
+      delay: i * 0.4
+    });
+  });
+}
+
+/* ---------------------------------------------------
+   2c. CURSOR-FOLLOW GLOW (hero)
+--------------------------------------------------- */
+const heroEl = document.getElementById("hero");
+const glowEl = document.getElementById("cursorGlow");
+const glowX = gsap.quickTo(glowEl, "x", { duration: 0.6, ease: "power3.out" });
+const glowY = gsap.quickTo(glowEl, "y", { duration: 0.6, ease: "power3.out" });
+heroEl.addEventListener("pointermove", e => {
+  const rect = heroEl.getBoundingClientRect();
+  glowX(e.clientX - rect.left);
+  glowY(e.clientY - rect.top);
+});
+
+/* ---------------------------------------------------
+   2d. SCROLL PARALLAX — any element with [data-speed]
+--------------------------------------------------- */
+gsap.utils.toArray("[data-speed]").forEach(el => {
+  const speed = parseFloat(el.dataset.speed);
+  const section = el.closest("section, header, footer") || el.parentElement;
+  gsap.to(el, {
+    yPercent: -speed * 100,
+    ease: "none",
+    scrollTrigger: {
+      trigger: section,
+      start: "top bottom",
+      end: "bottom top",
+      scrub: 0.6
+    }
+  });
+});
+
+/* subtle parallax lift for whole sections as they pass through (skip the pinned one) */
+gsap.utils.toArray(".section:not(#featured)").forEach(sec => {
+  gsap.fromTo(sec, { yPercent: 3 }, {
+    yPercent: -3,
+    ease: "none",
+    scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: 0.8 }
+  });
+});
+
+/* ---------------------------------------------------
+   3. STATS COUNTERS — ScrollTrigger
+--------------------------------------------------- */
+gsap.utils.toArray(".stat .num em").forEach(el => {
+  const target = parseInt(el.dataset.count, 10);
+  const counter = { val: 0 };
+  ScrollTrigger.create({
+    trigger: el,
+    start: "top 85%",
+    once: true,
+    onEnter: () => {
+      gsap.to(counter, {
+        val: target,
+        duration: 1.6,
+        ease: "power2.out",
+        onUpdate: () => { el.textContent = Math.round(counter.val); }
+      });
+    }
+  });
+});
+
+gsap.from(".stat", {
+  scrollTrigger: { trigger: ".stats", start: "top 85%" },
+  opacity: 0, y: 24, stagger: 0.1, duration: 0.7, ease: "power3.out"
+});
+
+/* ---------------------------------------------------
+   4. COLLECTION GRID — batched ScrollTrigger reveal
+--------------------------------------------------- */
+ScrollTrigger.batch(".car-card", {
+  start: "top 88%",
+  onEnter: batch => gsap.to(batch, {
+    opacity: 1, y: 0, scale: 1, stagger: 0.09, duration: 0.7, ease: "power3.out", overwrite: true
+  })
+});
+gsap.set(".car-card", { opacity: 0, y: 50, scale: 0.96 });
+
+gsap.set(".shelf-images img", { opacity: 0, y: 20, scale: 0.96 });
+ScrollTrigger.batch(".shelf-images img", {
+  start: "top 88%",
+  onEnter: batch => gsap.to(batch, {
+    opacity: 1, y: 0, scale: 1, stagger: 0.06, duration: 0.6, ease: "power3.out", overwrite: true
+  })
+});
+
+gsap.from("#collection .section-head > *", {
+  scrollTrigger: { trigger: "#collection", start: "top 80%" },
+  opacity: 0, y: 20, stagger: 0.1, duration: 0.6, ease: "power2.out"
+});
+
+/* 3D tilt on hover + idle icon bob, once cards exist */
+gsap.utils.toArray(".car-card").forEach((card, i) => {
+  const icon = card.querySelector(".card-icon");
+  gsap.to(icon, {
+    y: -5,
+    duration: gsap.utils.random(1.8, 2.6),
+    repeat: -1,
+    yoyo: true,
+    ease: "sine.inOut",
+    delay: i * 0.08
+  });
+
+  const rotX = gsap.quickTo(card, "rotationX", { duration: 0.4, ease: "power3.out" });
+  const rotY = gsap.quickTo(card, "rotationY", { duration: 0.4, ease: "power3.out" });
+
+  card.addEventListener("pointermove", e => {
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    rotY(px * 14);
+    rotX(-py * 14);
+  });
+  card.addEventListener("pointerleave", () => { rotX(0); rotY(0); });
+});
+
+/* ---------------------------------------------------
+   5. DIVIDER TRACK — scrubbed DrawSVG
+--------------------------------------------------- */
+gsap.set("#divider-path", { drawSVG: "0%" });
+gsap.to("#divider-path", {
+  drawSVG: "100%",
+  ease: "none",
+  scrollTrigger: {
+    trigger: ".divider",
+    start: "top 90%",
+    end: "bottom 60%",
+    scrub: 0.6
+  }
+});
+
+/* ---------------------------------------------------
+   6. FEATURED — MorphSVG pinned & scrubbed
+--------------------------------------------------- */
+const stageLabels = ["Stage 01 — The Wheel", "Stage 02 — The Flame", "Stage 03 — The Bolt"];
+const stageLabelEl = document.getElementById("stageLabel");
+
+const morphTl = gsap.timeline({
+  scrollTrigger: {
+    trigger: "#featured",
+    start: "top top",
+    end: "+=180%",
+    scrub: 1,
+    pin: true,
+    onUpdate: self => {
+      const p = self.progress;
+      const idx = p < 0.34 ? 0 : p < 0.7 ? 1 : 2;
+      stageLabelEl.textContent = stageLabels[idx];
+    }
+  }
+});
+
+morphTl
+  .to("#morph-shape", { morphSVG: "#shape-flame", duration: 1, ease: "power1.inOut" })
+  .to("#morph-shape", { rotation: 8, transformOrigin: "50% 50%", duration: 1 }, "<")
+  .to("#morph-shape", { morphSVG: "#shape-bolt", duration: 1, ease: "power1.inOut" })
+  .to("#morph-shape", { rotation: -6, transformOrigin: "50% 50%", duration: 1 }, "<")
+  .to("#morph-shape", { morphSVG: "#shape-wheel", duration: 1, ease: "power1.inOut" })
+  .to("#morph-shape", { rotation: 0, transformOrigin: "50% 50%", duration: 1 }, "<");
+
+gsap.to("#morph-shape", { rotation: "+=360", transformOrigin:"50% 50%", duration: 14, repeat: -1, ease: "none" });
+
+/* refresh ScrollTrigger once everything (fonts/layout) has settled */
+ScrollTrigger.refresh();
+window.addEventListener("load", () => ScrollTrigger.refresh());
+</script>
+</body>
+</html>
