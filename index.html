@@ -133,6 +133,21 @@
   .hero-title .line.accent{ color:var(--flame); -webkit-text-stroke:2px var(--flame); }
   .hero-title .line span{ display:block; }
 
+    /* Typewriter effect for HOT WHEELS */
+  .hero-title .line:first-child .char{
+    display:inline-block;
+    opacity:0;
+    transform-origin:left center;
+  }
+
+  /* Flip effect for COLLECTION */
+  .hero-title .line.accent .char{
+    display:inline-block;
+    opacity:0;
+    transform-origin:center bottom;
+    backface-visibility:hidden;
+  }
+
   .hero-sub{
     max-width:520px; margin-top:26px;
     font-size:16px; line-height:1.7; color:rgba(242,240,234,0.68);
@@ -259,14 +274,13 @@
   }
   .shelf-images{
     display:grid;
-    grid-template-columns:repeat(2,1fr);
+    grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
     gap:16px;
   }
   .shelf-images img{
     width:100%;
-    height:100px;
-    object-fit:cover;
-    object-position:center;
+    height:auto;
+    object-fit:contain;
     border:1px solid var(--line);
     border-radius:var(--radius);
     display:block;
@@ -274,7 +288,7 @@
   }
   @media (max-width:760px){
     .shelf-body{ grid-template-columns:1fr; }
-    .shelf-images{ grid-template-columns:repeat(2,1fr); }
+    .shelf-images{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }
   }
 
   /* ---------- FOOTER ---------- */
@@ -422,7 +436,6 @@
           <span class="mono" style="font-size:12px; color:rgba(242,240,234,0.55);">Hot wheels 2025 Collection</span>
         </div>
         <div class="shelf-body">
-          <!-- <div class="shelf" id="shelf"></div> -->
           <div class="shelf-images" id="shelfImages">
             <img src="assets/20260807_065214.jpg" alt="Hot Wheels #001" loading="lazy" />
             <img src="assets/20260807_065222.jpg" alt="Hot Wheels #002" loading="lazy" />
@@ -572,17 +585,38 @@ function splitChars(lineEl) {
   });
   return chars;
 }
-const heroChars = gsap.utils.toArray(".hero-title .line").map(splitChars).flat();
+// const heroChars = gsap.utils.toArray(".hero-title .line").map(splitChars).flat();
 
 gsap.set(["#skid-path-1", "#skid-path-2"], { drawSVG: "0%" });
 
 const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+const hotWheelsLine = document.querySelector(".hero-title .line:first-child");
+const collectionLine = document.querySelector(".hero-title .line.accent");
+const hotWheelsChars = splitChars(hotWheelsLine);
+const collectionChars = splitChars(collectionLine);
+
 heroTl
   .to("#skid-path-1", { drawSVG: "100%", duration: 1.6, ease: "power2.inOut" })
   .to("#skid-path-2", { drawSVG: "100%", duration: 1.4, ease: "power2.inOut" }, "-=1.3")
   .from(".eyebrow", { opacity: 0, y: 10, duration: 0.5 }, "-=1.2")
-  .from(heroChars, { yPercent: 130, opacity: 0, rotation: 6, duration: 0.8, stagger: 0.025 }, "-=1")
-  .from(".hero-sub", { opacity: 0, y: 16, duration: 0.6 }, "-=0.5")
+  .to(hotWheelsChars, {
+    opacity: 1,
+    x: 0,
+    duration: 0.08,
+    stagger: 0.05,
+    ease: "power1.out"
+  }, "-=0.8")
+  // Flip animation for COLLECTION - each character flips in from bottom
+  .from(collectionChars, {
+    opacity: 0,
+    rotationX: -90,
+    y: 30,
+    duration: 0.5,
+    stagger: 0.03,
+    ease: "back.out(1.7)"
+  }, "-=0.3")
+  .from(".hero-sub", { opacity: 0, y: 16, duration: 0.6 }, "-=0.3")
   .from(".hero-cta .btn", { opacity: 0, y: 14, stagger: 0.1, duration: 0.5 }, "-=0.4")
   .from(".plate-badge", { opacity: 0, scale: 0.85, stagger: 0.07, duration: 0.4 }, "-=0.3")
   .from(".scroll-cue", { opacity: 0, duration: 0.6 }, "-=0.3")
@@ -609,7 +643,7 @@ function wobble(el, { x = 8, y = 8, rot = 3, min = 1.6, max = 3.4 } = {}) {
 
 function startAmbientMotion() {
   /* hero title letters drift independently, forever */
-  heroChars.forEach(ch => wobble(ch, { x: 4, y: 7, rot: 4, min: 1.8, max: 3.2 }));
+    [...hotWheelsChars, ...collectionChars].forEach(ch => wobble(ch, { x: 4, y: 7, rot: 4, min: 1.8, max: 3.2 }));
 
   /* small ui furniture gets a subtle life-like float */
   gsap.utils.toArray(".plate-badge").forEach(el => wobble(el, { x: 5, y: 6, rot: 1.5, min: 2.2, max: 3.6 }));
